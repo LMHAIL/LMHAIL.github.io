@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#061a25">
+<meta name="description" content="A little reminder from the deep sea.">
+<title>Hey, no sharing. — Deep Sea</title>
+<style>
+  :root {
+    --deep: #03131f;
+    --mid: #082b3b;
+    --teal: #0d4855;
+    --text: #e9f8f8;
+    --muted: #b0cbd0;
+    --aqua: #8de8df;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; width: 100%; min-height: 100%; }
+
+  body {
+    min-height: 100vh;
+    overflow: hidden;
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(ellipse at 50% 100%, rgba(30, 133, 137, .25), transparent 48%),
+      radial-gradient(ellipse at 12% 35%, rgba(16, 83, 106, .23), transparent 42%),
+      linear-gradient(180deg, #03121e 0%, #062535 48%, #0a3946 100%);
+  }
+
+  .ocean {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+    pointer-events: none;
+  }
+
+  /* Sunlight filtering down from the surface */
+  .surface-glow {
+    position: absolute;
+    inset: -18% -10% auto;
+    height: 48%;
+    background: radial-gradient(ellipse at 50% 0%, rgba(147, 237, 228, .17), transparent 65%);
+    filter: blur(18px);
+  }
+
+  .beam {
+    position: absolute;
+    top: -18%;
+    width: 22vw;
+    min-width: 150px;
+    height: 100%;
+    opacity: .22;
+    filter: blur(20px);
+    transform-origin: top center;
+    background: linear-gradient(180deg, rgba(155, 239, 229, .34), rgba(110, 206, 210, .06) 55%, transparent);
+    clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+    animation: beam-drift 17s ease-in-out infinite alternate;
+  }
+  .beam.one { left: 18%; transform: rotate(-8deg); }
+  .beam.two { left: 54%; width: 17vw; opacity: .13; animation-delay: -8s; transform: rotate(8deg); }
+  .beam.three { left: 78%; width: 12vw; opacity: .09; animation-delay: -4s; }
+  @keyframes beam-drift {
+    from { translate: -14px 0; scale: 1 1; }
+    to { translate: 24px 0; scale: .82 1; }
+  }
+
+  /* Soft moving caustic patterns */
+  .caustics {
+    position: absolute;
+    inset: 0;
+    opacity: .13;
+    background:
+      radial-gradient(ellipse 90px 28px at 20% 22%, rgba(177, 255, 240, .42), transparent 70%),
+      radial-gradient(ellipse 120px 35px at 70% 18%, rgba(177, 255, 240, .35), transparent 72%),
+      radial-gradient(ellipse 75px 24px at 44% 32%, rgba(177, 255, 240, .32), transparent 70%),
+      radial-gradient(ellipse 130px 37px at 88% 45%, rgba(177, 255, 240, .25), transparent 72%);
+    background-size: 175% 155%;
+    animation: caustic-shift 24s ease-in-out infinite alternate;
+  }
+  @keyframes caustic-shift {
+    from { background-position: 0 0, 100% 10%, 25% 80%, 80% 20%; }
+    to { background-position: 80% 65%, 15% 85%, 90% 5%, 10% 95%; }
+  }
+
+  .distance-haze {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: 16%;
+    height: 28%;
+    background: radial-gradient(ellipse at center, rgba(27, 112, 119, .19), transparent 68%);
+    filter: blur(22px);
+  }
+
+  .seafloor {
+    position: absolute;
+    left: -8%;
+    bottom: -13%;
+    width: 116%;
+    height: 31%;
+    border-radius: 50% 50% 0 0 / 22% 22% 0 0;
+    background:
+      radial-gradient(ellipse at 22% 12%, rgba(46, 125, 118, .24), transparent 35%),
+      radial-gradient(ellipse at 78% 18%, rgba(28, 103, 110, .28), transparent 38%),
+      linear-gradient(180deg, #0c3c45, #062531 73%);
+    box-shadow: 0 -22px 65px rgba(17, 112, 119, .12);
+  }
+
+  .sand-ripple {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: 5%;
+    height: 9%;
+    opacity: .15;
+    border-top: 1px solid #86d6c9;
+    border-radius: 50%;
+    transform: rotate(-2deg);
+  }
+  .sand-ripple.r2 { bottom: 2%; left: 25%; right: 23%; opacity: .1; transform: rotate(3deg); }
+
+  /* Plants and reef silhouettes */
+  .seaweed {
+    position: absolute;
+    bottom: 5%;
+    width: 100px;
+    height: 190px;
+    transform-origin: bottom center;
+    opacity: .76;
+    animation: weed-sway 6s ease-in-out infinite alternate;
+  }
+  .seaweed:before, .seaweed:after, .seaweed span {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 20px;
+    height: 100%;
+    border-left: 4px solid #287e70;
+    border-radius: 100% 0 0 0;
+    transform-origin: bottom left;
+  }
+  .seaweed:before { left: 47px; transform: rotate(-17deg); }
+  .seaweed:after { left: 54px; height: 78%; transform: rotate(18deg); border-color: #3c9b7d; }
+  .seaweed span { left: 36px; height: 64%; transform: rotate(-37deg); border-color: #236c67; }
+  .seaweed.left { left: 2%; transform: scale(.82); }
+  .seaweed.right { right: 3%; height: 225px; animation-delay: -2s; }
+  .seaweed.mid { left: 17%; height: 115px; transform: scale(.62); opacity: .42; animation-delay: -3s; }
+  @keyframes weed-sway { to { rotate: 5deg; } }
+
+  .coral {
+    position: absolute;
+    bottom: 4%;
+    width: 135px;
+    height: 150px;
+    opacity: .68;
+    transform-origin: bottom center;
+  }
+  .coral svg { width: 100%; height: 100%; overflow: visible; }
+  .coral.left { left: 7%; }
+  .coral.right { right: 8%; transform: scale(.82) scaleX(-1); opacity: .57; }
+  .coral.back { left: 27%; bottom: 2%; transform: scale(.55); opacity: .3; }
+
+  .rock {
+    position: absolute;
+    bottom: 6%;
+    border-radius: 55% 48% 18% 20%;
+    background: linear-gradient(145deg, #1c5960, #0a303d 70%);
+    box-shadow: inset 9px 7px 12px rgba(162, 229, 207, .06), 0 8px 22px rgba(0,0,0,.16);
+  }
+  .rock.r1 { left: 25%; width: 112px; height: 45px; }
+  .rock.r2 { right: 25%; width: 145px; height: 54px; }
+  .rock.r3 { right: 13%; width: 62px; height: 28px; opacity: .75; }
+
+  /* Marine life */
+  .fish {
+    --fish-color: #e9a96a;
+    --fish-size: 1;
+    position: absolute;
+    top: var(--top, 40%);
+    left: -15%;
+    width: 72px;
+    height: 37px;
+    opacity: var(--opacity, .86);
+    transform: scale(var(--fish-size));
+    animation: fish-travel var(--speed, 30s) linear var(--delay, 0s) infinite;
+    filter: drop-shadow(0 0 9px color-mix(in srgb, var(--fish-color), transparent 72%));
+  }
+  .fish.reverse {
+    left: 110%;
+    transform: scaleX(-1) scale(var(--fish-size));
+    animation-name: fish-travel-reverse;
+  }
+  .fish .body {
+    position: absolute;
+    left: 13px;
+    top: 7px;
+    width: 48px;
+    height: 24px;
+    border-radius: 55% 48% 48% 55%;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--fish-color), white 22%), var(--fish-color) 60%, color-mix(in srgb, var(--fish-color), black 18%));
+  }
+  .fish .tail {
+    position: absolute;
+    left: 2px;
+    top: 10px;
+    width: 0;
+    height: 0;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-right: 16px solid var(--fish-color);
+    transform-origin: 100% 50%;
+    animation: tail-flick .55s ease-in-out infinite alternate;
+  }
+  .fish .fin {
+    position: absolute;
+    left: 31px;
+    top: 1px;
+    width: 0;
+    height: 0;
+    border-left: 9px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 11px solid color-mix(in srgb, var(--fish-color), white 25%);
+  }
+  .fish .eye {
+    position: absolute;
+    left: 51px;
+    top: 15px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #10232a;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.52);
+  }
+  @keyframes tail-flick { to { rotate: 22deg; } }
+  @keyframes fish-travel {
+    0% { left: -15%; translate: 0 0; }
+    25% { translate: 0 -13px; }
+    52% { translate: 0 8px; }
+    78% { translate: 0 -9px; }
+    100% { left: 112%; translate: 0 0; }
+  }
+  @keyframes fish-travel-reverse {
+    0% { left: 112%; translate: 0 0; }
+    26% { translate: 0 12px; }
+    55% { translate: 0 -11px; }
+    80% { translate: 0 7px; }
+    100% { left: -15%; translate: 0 0; }
+  }
+
+  .jellyfish {
+    position: absolute;
+    width: 42px;
+    height: 35px;
+    border-radius: 50% 50% 37% 37%;
+    background: linear-gradient(145deg, rgba(211, 188, 255, .48), rgba(126, 133, 211, .14));
+    border: 1px solid rgba(218, 206, 255, .52);
+    box-shadow: 0 0 25px rgba(164, 150, 255, .24), inset 0 4px 12px rgba(255,255,255,.12);
+    opacity: .68;
+    animation: jelly-drift 8s ease-in-out infinite;
+  }
+  .jellyfish:before, .jellyfish:after {
+    content: "";
+    position: absolute;
+    top: 25px;
+    width: 10px;
+    height: 34px;
+    border-left: 1.5px solid rgba(204, 193, 255, .65);
+    border-radius: 0 0 0 80%;
+  }
+  .jellyfish:before { left: 8px; }
+  .jellyfish:after { right: 8px; height: 27px; }
+  .jellyfish.j1 { left: 11%; top: 27%; }
+  .jellyfish.j2 { right: 12%; top: 56%; scale: .72; animation-delay: -4s; }
+  @keyframes jelly-drift { 50% { translate: 12px -32px; } }
+
+  .turtle {
+    position: absolute;
+    top: 16%;
+    left: -170px;
+    width: 110px;
+    height: 68px;
+    opacity: .2;
+    animation: turtle-glide 52s linear 3s infinite;
+    filter: drop-shadow(0 0 14px rgba(112, 206, 191, .18));
+  }
+  .turtle .shell {
+    position: absolute; left: 27px; top: 17px; width: 55px; height: 35px;
+    border-radius: 50%; background: #3a8b7c; border: 2px solid rgba(145,220,194,.35);
+  }
+  .turtle .head {
+    position: absolute; left: 78px; top: 25px; width: 22px; height: 18px;
+    border-radius: 60%; background: #65a98e;
+  }
+  .turtle .flipper {
+    position: absolute; width: 31px; height: 13px; border-radius: 80% 20% 80% 20%;
+    background: #579c85;
+  }
+  .turtle .f1 { left: 24px; top: 8px; rotate: -35deg; }
+  .turtle .f2 { left: 23px; top: 47px; rotate: 25deg; }
+  .turtle .f3 { left: 66px; top: 9px; rotate: -20deg; }
+  .turtle .f4 { left: 67px; top: 46px; rotate: 28deg; }
+  .turtle .tail { position: absolute; left: 17px; top: 29px; border-right: 14px solid #579c85; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+  @keyframes turtle-glide { from { left: -170px; translate: 0 0; } 48% { translate: 0 -22px; } to { left: 115%; translate: 0 8px; } }
+
+  .bubble {
+    position: absolute;
+    bottom: -24px;
+    width: var(--size, 6px);
+    height: var(--size, 6px);
+    border: 1px solid rgba(195, 244, 243, .38);
+    border-radius: 50%;
+    box-shadow: inset -1px -1px 2px rgba(177,242,238,.1), 0 0 7px rgba(137,222,221,.12);
+    animation: bubble-rise var(--duration, 12s) linear var(--delay, 0s) infinite;
+  }
+  @keyframes bubble-rise {
+    0% { translate: 0 0; opacity: 0; }
+    10% { opacity: .55; }
+    50% { translate: 18px -55vh; }
+    90% { opacity: .38; }
+    100% { translate: -10px -115vh; opacity: 0; }
+  }
+
+  .topline {
+    position: fixed;
+    z-index: 5;
+    top: 27px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: rgba(197, 231, 231, .72);
+    font-size: .71rem;
+    font-weight: 750;
+    letter-spacing: .19em;
+    text-transform: uppercase;
+  }
+  .brand-mark {
+    color: var(--aqua);
+    font-size: .92rem;
+    text-shadow: 0 0 14px rgba(141,232,223,.65);
+  }
+
+  .content-wrap {
+    position: relative;
+    z-index: 4;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 76px 20px 82px;
+  }
+  .message {
+    position: relative;
+    width: min(570px, 100%);
+    padding: clamp(30px, 5.5vw, 57px) clamp(24px, 6vw, 62px);
+    text-align: center;
+    border: 1px solid rgba(182, 238, 235, .2);
+    border-radius: 26px;
+    background:
+      linear-gradient(145deg, rgba(11, 48, 62, .82), rgba(4, 27, 42, .76)),
+      rgba(4, 25, 39, .78);
+    box-shadow:
+      0 30px 90px rgba(0, 8, 17, .34),
+      inset 0 1px 0 rgba(230, 255, 251, .09),
+      0 0 55px rgba(64, 177, 172, .08);
+    backdrop-filter: blur(18px);
+    animation: message-arrive 1s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .message:before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(183, 236, 230, .075);
+    border-radius: 19px;
+    pointer-events: none;
+  }
+  @keyframes message-arrive {
+    from { opacity: 0; translate: 0 18px; scale: .985; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+  .eyebrow {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 13px;
+    color: #c1e4e2;
+    border: 1px solid rgba(166, 229, 222, .2);
+    border-radius: 99px;
+    background: rgba(114, 194, 187, .07);
+    font-size: .69rem;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+  }
+  .eyebrow-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--aqua);
+    box-shadow: 0 0 12px rgba(141,232,223,.8);
+  }
+  h1 {
+    position: relative;
+    margin: 27px 0 17px;
+    font-size: clamp(2.5rem, 7.4vw, 4.85rem);
+    line-height: .99;
+    letter-spacing: -.067em;
+    font-weight: 790;
+    text-wrap: balance;
+  }
+  h1 .accent {
+    display: inline-block;
+    color: var(--aqua);
+    text-shadow: 0 0 28px rgba(112, 220, 210, .17);
+  }
+  .description {
+    position: relative;
+    max-width: 390px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: clamp(.95rem, 2.2vw, 1.05rem);
+    line-height: 1.78;
+    text-wrap: pretty;
+  }
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    margin: 26px auto 17px;
+    color: rgba(141, 232, 223, .7);
+    font-size: .8rem;
+  }
+  .ornament:before, .ornament:after {
+    content: "";
+    width: 34px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(141,232,223,.48));
+  }
+  .ornament:after { transform: rotate(180deg); }
+  .signature {
+    color: #eefafa;
+    font-size: .94rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+  }
+  .small-note {
+    margin: 24px 0 0;
+    color: rgba(174, 209, 212, .6);
+    font-size: .72rem;
+    letter-spacing: .045em;
+  }
+
+  .vignette {
+    position: fixed;
+    z-index: 3;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 35%, rgba(0, 9, 17, .24) 100%);
+  }
+
+  @media (max-width: 600px) {
+    .topline { top: 18px; }
+    .content-wrap { padding: 68px 15px 48px; }
+    .message { border-radius: 22px; }
+    .message:before { inset: 6px; border-radius: 16px; }
+    .jellyfish.j1 { left: 4%; top: 18%; scale: .72; }
+    .jellyfish.j2 { right: 3%; top: 68%; scale: .6; }
+    .coral.left { left: -4%; scale: .78; }
+    .coral.right { right: -5%; scale: .68; }
+    .seaweed.left { left: -8%; }
+    .seaweed.right { right: -9%; }
+    .turtle { top: 12%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="ocean" aria-hidden="true">
+    <div class="surface-glow"></div>
+    <div class="beam one"></div>
+    <div class="beam two"></div>
+    <div class="beam three"></div>
+    <div class="caustics"></div>
+    <div class="distance-haze"></div>
+
+    <div class="turtle">
+      <span class="tail"></span><span class="flipper f1"></span><span class="flipper f2"></span>
+      <span class="flipper f3"></span><span class="flipper f4"></span><span class="shell"></span><span class="head"></span>
+    </div>
+
+    <div class="jellyfish j1"></div>
+    <div class="jellyfish j2"></div>
+
+    <div class="seaweed left"><span></span></div>
+    <div class="seaweed right"><span></span></div>
+    <div class="seaweed mid"><span></span></div>
+
+    <div class="coral left">
+      <svg viewBox="0 0 140 150" fill="none">
+        <path d="M68 150 C64 120 71 100 57 76 M68 125 C82 102 96 88 96 58 M59 105 C41 88 32 72 34 48 M79 111 C103 103 112 88 114 72" stroke="#d47c81" stroke-width="9" stroke-linecap="round"/>
+        <path d="M57 78 L45 55 M96 59 L106 39 M34 49 L23 28 M114 74 L128 52 M70 100 L73 72" stroke="#e49a91" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="45" cy="54" r="4" fill="#f2b4a3"/><circle cx="106" cy="39" r="4" fill="#f2b4a3"/>
+        <circle cx="23" cy="28" r="4" fill="#f2b4a3"/><circle cx="128" cy="52" r="4" fill="#f2b4a3"/>
+      </svg>
+    </div>
+    <div class="coral right">
+      <svg viewBox="0 0 140 150" fill="none">
+        <path d="M68 150 C64 120 71 100 57 76 M68 125 C82 102 96 88 96 58 M59 105 C41 88 32 72 34 48 M79 111 C103 103 112 88 114 72" stroke="#c17d9c" stroke-width="9" stroke-linecap="round"/>
+        <path d="M57 78 L45 55 M96 59 L106 39 M34 49 L23 28 M114 74 L128 52 M70 100 L73 72" stroke="#dfa3b4" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="45" cy="54" r="4" fill="#f0c0c7"/><circle cx="106" cy="39" r="4" fill="#f0c0c7"/>
+        <circle cx="23" cy="28" r="4" fill="#f0c0c7"/><circle cx="128" cy="52" r="4" fill="#f0c0c7"/>
+      </svg>
+    </div>
+    <div class="coral back">
+      <svg viewBox="0 0 140 150" fill="none">
+        <path d="M68 150 C64 120 71 100 57 76 M68 125 C82 102 96 88 96 58 M59 105 C41 88 32 72 34 48" stroke="#69b8a0" stroke-width="10" stroke-linecap="round"/>
+        <path d="M57 78 L45 55 M96 59 L106 39 M34 49 L23 28" stroke="#8ad2b4" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="rock r1"></div><div class="rock r2"></div><div class="rock r3"></div>
+    <div class="seafloor"></div>
+    <div class="sand-ripple"></div><div class="sand-ripple r2"></div>
+    <div id="life"></div>
+    <div id="bubbles"></div>
+  </div>
+
+  <div class="topline">
+    <div class="brand"><span class="brand-mark">✦</span> The quiet deep</div>
+  </div>
+
+  <main class="content-wrap">
+    <section class="message">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> A little reminder from the deep</div>
+      <h1>Hey, no sharing.<br><span class="accent">No snitching.</span></h1>
+      <p class="description">Some things are better kept between us. Keep it respectful, keep it private, and don't pass it around.</p>
+      <div class="ornament">✧</div>
+      <div class="signature">— Hail</div>
+      <p class="small-note">A quiet place. A simple promise.</p>
+    </section>
+  </main>
+
+  <div class="vignette" aria-hidden="true"></div>
+
+<script>
+(() => {
+  const life = document.getElementById('life');
+  const bubbleLayer = document.getElementById('bubbles');
+  const colors = ['#efa85f', '#62c4ce', '#d68bb8', '#dfd16c', '#9c9ae5', '#88cda0', '#f08d72'];
+
+  // A small school of fish, each with its own speed, depth and direction.
+  function makeFish(index) {
+    const fish = document.createElement('div');
+    const reverse = Math.random() > .48;
+    fish.className = 'fish' + (reverse ? ' reverse' : '');
+    fish.style.setProperty('--fish-color', colors[index % colors.length]);
+    fish.style.setProperty('--fish-size', (0.48 + Math.random() * 0.62).toFixed(2));
+    fish.style.setProperty('--top', (12 + Math.random() * 71).toFixed(1) + '%');
+    fish.style.setProperty('--speed', (24 + Math.random() * 33).toFixed(1) + 's');
+    fish.style.setProperty('--delay', (-Math.random() * 38).toFixed(1) + 's');
+    fish.style.setProperty('--opacity', (.48 + Math.random() * .38).toFixed(2));
+    fish.innerHTML = '<span class="tail"></span><span class="body"></span><span class="fin"></span><span class="eye"></span>';
+    life.appendChild(fish);
+  }
+
+  for (let i = 0; i < 13; i++) makeFish(i);
+
+  // A handful of little fish travel together like a loose school.
+  const school = document.createElement('div');
+  school.style.cssText = 'position:absolute;left:-180px;top:36%;width:150px;height:95px;animation:school-pass 43s linear -17s infinite;opacity:.56;';
+  school.innerHTML = Array.from({length:5}, (_, i) => {
+    const y = 12 + i * 15;
+    const x = (i % 2) * 34 + (i > 2 ? 18 : 0);
+    return `<span style="position:absolute;left:${x}px;top:${y}px;width:25px;height:12px;border-radius:55%;background:#8bd7d0;box-shadow:0 0 10px rgba(126,225,215,.25)"><i style="position:absolute;left:-7px;top:3px;width:0;height:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-right:8px solid #8bd7d0"></i></span>`;
+  }).join('');
+  life.appendChild(school);
+  const schoolStyle = document.createElement('style');
+  schoolStyle.textContent = '@keyframes school-pass{from{left:-180px;translate:0 0}50%{translate:0 -17px}to{left:110%;translate:0 9px}}';
+  document.head.appendChild(schoolStyle);
+
+  // Slow, almost invisible plankton bubbles keep the water moving.
+  for (let i = 0; i < 32; i++) {
+    const bubble = document.createElement('span');
+    bubble.className = 'bubble';
+    bubble.style.left = (Math.random() * 100).toFixed(2) + '%';
+    bubble.style.setProperty('--size', (3 + Math.random() * 7).toFixed(1) + 'px');
+    bubble.style.setProperty('--duration', (10 + Math.random() * 17).toFixed(1) + 's');
+    bubble.style.setProperty('--delay', (-Math.random() * 24).toFixed(1) + 's');
+    bubbleLayer.appendChild(bubble);
+  }
+})();
+</script>
+</body>
+</html>
